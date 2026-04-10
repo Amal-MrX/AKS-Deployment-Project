@@ -1,0 +1,47 @@
+
+
+trigger:
+- none #main
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+
+- script: env | sort
+  displayName: "Print Environment Variables"
+- task: TerraformInstaller@1
+  displayName: "Terraform Installation"
+  inputs:
+    terraformVersion: '1.6.6'
+
+- task: TerraformTask@5
+  displayName: 'Initilaization'
+  inputs:
+    provider: 'azurerm'
+    command: 'init'
+    backendServiceArm: 'AKS_ServiceConnection'
+    backendAzureRmResourceGroupName: 'Test_RG_Storage'
+    backendAzureRmStorageAccountName: 'automatingtfstorage01'
+    backendAzureRmContainerName: 'container'
+    backendAzureRmKey: 'terraform.tfstate'
+
+- task: TerraformTask@5
+  displayName: 'validation'
+  inputs:
+      provider: 'azurerm'
+      command: 'validate'
+
+- task: TerraformTask@5
+  displayName: 'Planning'
+  inputs:
+    provider: 'azurerm'
+    command: 'plan'
+    environmentServiceNameAzureRM: 'AKS_ServiceConnection'
+
+- task: TerraformTask@5
+  inputs:
+    provider: 'azurerm'
+    command: 'apply'
+    environmentServiceNameAzureRM: 'AKS_ServiceConnection'
+
